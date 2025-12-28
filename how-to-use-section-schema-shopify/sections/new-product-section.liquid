@@ -1,0 +1,326 @@
+<style>
+  body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      margin: 0;
+      padding: 0;
+  }
+  .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+  }
+  .product-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+  }
+  @media (min-width: 768px) {
+      .product-grid {
+          grid-template-columns: 1fr 1fr;
+      }
+  }
+  .product-image {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border-radius: 8px;
+  }
+  .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+  }
+  .thumbnail-container {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 10px 0;
+  }
+  .thumbnail {
+      width: 80px;
+      height: 80px;
+      border-radius: 4px;
+      border: 2px solid #e2e8f0;
+      overflow: hidden;
+      cursor: pointer;
+  }
+  .thumbnail img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+  }
+  .product-info {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+  }
+  .product-title {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 0;
+  }
+  .product-rating {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+  }
+  .star {
+      color: #fbbf24;
+  }
+  .product-price {
+      font-size: 24px;
+      font-weight: bold;
+  }
+  .product-options select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+  }
+  .quantity-selector {
+      display: flex;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+  }
+  .quantity-selector button {
+      background: none;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+  }
+  .quantity-selector span {
+      padding: 0 20px;
+  }
+  .add-to-cart {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+  }
+  .add-to-cart:hover {
+      background-color: #1d4ed8;
+  }
+  .product-details {
+      margin-top: 40px;
+  }
+  .details-section {
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      margin-bottom: 10px;
+  }
+  .details-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      background-color: #f8fafc;
+      cursor: pointer;
+  }
+  .details-content {
+      padding: 15px;
+      display: none;
+  }
+  .details-content.active {
+      display: block;
+  }
+</style>
+<div class="container">
+  <div class="product-grid">
+    <div class="product-images">
+      <div class="product-image">
+        {{ section.settings.main-image | image_url: width: 400 | image_tag: alt: "Product main image" }}
+      </div>
+    </div>
+    <div class="product-info">
+      <div>
+        <h1 class="product-title">{{ section.settings.product-title }}</h1>
+        <div class="product-rating">
+          {% assign star_rating = section.settings.star-review %}
+          {% for i in (1..5) %}
+          {% if i <= star_rating %} <span class="star">★</span>
+            {% else %}
+            <span class="star">☆</span>
+            {% endif %}
+            {% endfor %}
+            <span>(150 reviews)</span>
+        </div>
+      </div>
+      <p>{{ section.settings.product-description }}</p>
+      <div class="product-price">${{ section.settings.product-price }}</div>
+      <div class="product-options">
+        <label for="color">Color Selected:</label>
+        <select id="color">
+          <option>{{ section.settings.product-color }}</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 20px;">
+        <div class="quantity-selector">
+          <button id="decreaseQuantity">-</button>
+          <span id="quantity">1</span>
+          <button id="increaseQuantity">+</button>
+        </div>
+        <button {% unless section.settings.background==blank %}style="background: {{ section.settings.background }}" {%
+          endunless %} class="add-to-cart">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+  <div class="product-details">
+    <div class="details-section">
+      <div class="details-header">
+        <span>Description</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="details-content">
+        <p>This ergonomic desk chair is designed with your comfort in mind...</p>
+        {% assign liquiProducts = section.settings.collection.products %}
+        {% for prod in liquiProducts %}
+        <a href="{{ prod.url }}">
+          <p>{{ prod.title }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="details-section">
+      <div class="details-header">
+        {% if section.settings.metafield == blank %}
+        <span>{{ section.settings.metafield }}</span>
+        {% else %}
+        <span>Features</span>
+        {% endif %}
+        <span class="toggle">▼</span>
+      </div>
+      <div class="details-content">
+        <p>Adjustable height, 360-degree swivel, lumbar support...</p>
+      </div>
+    </div>
+    <div class="details-section">
+      <div class="details-header">
+        <span>Specifications</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="details-content">
+        {% for block in section.blocks %}
+        {%- case block.type -%}
+        {%- when "heading" -%}
+        <h1>{{ block.settings.heading }}</h1>
+        {% endcase %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  // Expandable sections
+  const detailsSections = document.querySelectorAll('.details-section');
+
+  detailsSections.forEach(section => {
+    const header = section.querySelector('.details-header');
+    const content = section.querySelector('.details-content');
+    const toggle = section.querySelector('.toggle');
+
+    header.addEventListener('click', () => {
+      content.classList.toggle('active');
+      toggle.textContent = content.classList.contains('active') ? '▲' : '▼';
+    });
+  });
+</script>
+{% schema %}
+{
+  "name": "New Product Page",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "main-image",
+      "label": "Main Image"
+    },
+    {
+      "type": "text",
+      "id": "product-title",
+      "label": "Product Title"
+    },
+    {
+      "type": "range",
+      "id": "star-review",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "label": "# of stars",
+      "default": 4
+    },
+    {
+      "type": "textarea",
+      "id": "product-description",
+      "label": "Product Description"
+    },
+    {
+      "type": "number",
+      "id": "product-price",
+      "label": "Product Price"
+    },
+    {
+      "type": "select",
+      "id": "product-color",
+      "label": "Product Color",
+      "options": [
+        {
+        "value": "Black",
+        "label": "Black"
+        },
+        {
+        "value": "White",
+        "label": "White"
+        },
+        {
+        "value": "Grey",
+        "label": "Grey"
+        }
+      ],
+      "default": "Black"
+    },
+    {
+      "type": "color_background",
+      "id": "background",
+      "label": "Background",
+      "default": "linear-gradient(#ffffff, #000000)"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "text",
+      "id": "metafield",
+      "label": "Use a Metafield Here",
+      "default": "Features"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Custom Block",
+      "settings": [
+        {
+        "type": "text",
+        "id": "heading",
+        "label": "Heading",
+        "default": "Hello, world!"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "New Product Page"
+    }
+  ]
+}
+{% endschema %}
